@@ -1,0 +1,44 @@
+# poems/шүлгүүд.txt (эсвэл өөр файл) өөрчлөгдөж GitHub дээр хадгалагдах бүрт
+# сайтыг дахин бүтээж GitHub Pages дээр шинэчилнэ. Ойролцоогоор 1 минут.
+name: Сайтыг шинэчлэх
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Шүлгийн файлд алдаа байвал энд зогсож, юу буруу байгааг монголоор бичнэ.
+      # Тэр үед хуучин сайт хэвээрээ ажилласаар байна.
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
