@@ -157,13 +157,21 @@ function draw(canvas: HTMLCanvasElement, poem: Poem, picked: Line[][], size: Siz
   g.font = `italic 400 30px ${DISPLAY}`
   g.fillStyle = T.ink
   g.fillText(site.title, mx, footY)
-  if (site.author) {
-    g.font = `400 30px ${HAND}`
-    g.fillStyle = T.accent
-    g.textAlign = 'right'
-    g.fillText(site.author, w - mx, footY)
-    g.textAlign = 'left'
+  // signature: name, then the Instagram handle after it
+  g.textAlign = 'right'
+  let right = w - mx
+  if (site.instagram) {
+    g.font = `500 22px ${SANS}`
+    g.fillStyle = T.soft
+    g.fillText(site.instagram, right, footY)
+    right -= g.measureText(site.instagram).width + 18
   }
+  if (site.author) {
+    g.font = `400 36px ${HAND}`
+    g.fillStyle = T.accent
+    g.fillText(site.author, right, footY + 2)
+  }
+  g.textAlign = 'left'
 
   // film grain
   g.save()
