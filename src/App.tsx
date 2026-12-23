@@ -5,6 +5,7 @@ import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
 import { site, ui } from './data/site'
 import { getPoem } from './lib/book'
+import { countView, notifyRead } from './lib/stats'
 import { href, routeKey, useRoute, type Route } from './lib/router'
 import { Home } from './pages/Home'
 import { LastPage } from './pages/LastPage'
@@ -34,6 +35,14 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle('reading', reading)
   }, [reading])
+
+  // statistics, and a note to the poet's phone once someone has stayed with a poem
+  useEffect(() => {
+    countView(key === 'home' ? '/' : `/${location.hash.slice(1) || key}`, document.title)
+    if (!poem) return
+    const t = window.setTimeout(() => notifyRead(poem), 8000)
+    return () => window.clearTimeout(t)
+  }, [key, poem])
 
   const showChrome = route.name !== 'home' && !reading
   const showFooter = !['home', 'last'].includes(route.name) && route.name !== 'poem'
