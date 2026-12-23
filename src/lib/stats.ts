@@ -75,8 +75,11 @@ export function notifyRead(poem: Poem) {
     tags: 'book',
     click: location.href,
   })
+  // no-cors: a plain text POST that needs nothing back from ntfy
   fetch(`https://ntfy.sh/${encodeURIComponent(topic)}?${q}`, {
     method: 'POST',
+    mode: 'no-cors',
+    keepalive: true,
     body: `№ ${String(poem.number).padStart(2, '0')} · ${poem.title}`,
   }).catch(() => undefined)
 }
