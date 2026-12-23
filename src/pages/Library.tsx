@@ -201,7 +201,7 @@ function Preview({ poem }: { poem: Poem }) {
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className="relative bg-paper-light/60 px-10 pb-10 pt-9 shadow-[0_30px_60px_-40px_rgba(40,28,20,0.5)]"
+      className="relative bg-paper-light px-10 pb-10 pt-9 shadow-[0_30px_60px_-40px_rgba(40,28,20,0.5)]"
     >
       <div className="flex items-start justify-between">
         <span className="font-display text-[96px] font-light leading-[0.8] text-ink/10">{pad(poem.number)}</span>

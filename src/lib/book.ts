@@ -1,4 +1,4 @@
-import { LETTER_CATEGORY, type Category, type MoodId, type Poem } from '../data/types'
+import { type Category, type Fragment, type LetterGroup, type MoodId, type Poem } from '../data/types'
 import { parseCollection } from './parse'
 
 // Every .txt file in /poems is read; usually there is just poems/шүлгүүд.txt.
@@ -31,7 +31,28 @@ export const randomPoem = (exclude?: string) => {
   return pool[Math.floor(Math.random() * pool.length)]
 }
 
-export const isLetter = (p: Poem) => p.category === LETTER_CATEGORY
+export const isLetter = (p: Poem) => !!p.letter
+
+export const lettersIn = (g: LetterGroup) => poems.filter((p) => p.letter === g)
+
+/** Poems that also live in the secret room (#үлдсэн). */
+export const leftovers = poems.filter((p) => p.leftover)
+
+/** Poems the poet has recorded (#аудио:…). */
+export const recordings = poems.filter((p) => p.audio)
+
+// Fragments for the secret room: poems/үлдсэн-зүйлс.md, one per paragraph.
+// Lines starting with # and anything above the first ---- line are notes for the poet.
+const fragmentFiles = import.meta.glob<string>('/poems/*.md', { query: '?raw', import: 'default', eager: true })
+export const fragments: Fragment[] = Object.values(fragmentFiles)
+  .flatMap((raw) => {
+    const text = raw.replace(/\r/g, '')
+    const body = text.includes('\n----') ? text.slice(text.indexOf('\n----') + 5) : text
+    return body.split(/\n\s*\n/)
+  })
+  .map((t) => t.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n').trim())
+  .filter(Boolean)
+  .map((text) => ({ text }))
 
 /** The poet's own picks (#шилдэг), shown first in the contents. */
 export const featured = poems.filter((p) => p.featured)

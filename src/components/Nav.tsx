@@ -5,10 +5,11 @@ import { href, type Route } from '../lib/router'
 import { RandomLink } from './RandomLink'
 
 const LINKS = [
+  { to: href.home, label: ui.nav.room, match: 'home' },
   { to: href.library, label: ui.nav.index, match: 'library' },
   { to: href.letters, label: ui.nav.letters, match: 'letters' },
   { to: href.mood, label: ui.nav.mood, match: 'mood' },
-  { to: href.last, label: ui.nav.last, match: 'last' },
+  { to: href.owner, label: ui.nav.owner, match: 'owner' },
 ] as const
 
 export function Nav({ route }: { route: Route }) {
@@ -39,31 +40,31 @@ export function Nav({ route }: { route: Route }) {
   return (
     <>
       <motion.header
-        className="fixed inset-x-0 top-0 z-40"
+        className={`fixed inset-x-0 top-0 z-40 transition-opacity duration-700 ${route.name === 'poem' ? 'opacity-40 hover:opacity-100 focus-within:opacity-100' : ''}`}
         animate={{ y: hidden && !open ? -90 : 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-paper via-paper/90 to-transparent" />
         <nav className="relative mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-5 py-5 sm:px-8 lg:px-12" aria-label="Ном">
-          <a href={href.home} className="group flex items-baseline gap-3">
-            <span className="font-display text-[19px] italic leading-none text-ink">{site.title}</span>
-            <span className="meta hidden text-[11px] xl:inline">{site.collection}</span>
+          <a href={href.home} className="group flex items-baseline gap-3" title={ui.nav.back}>
+            <span className="whitespace-nowrap font-display text-[19px] italic leading-none text-ink">{site.title}</span>
+            <span className="meta hidden text-[11px] opacity-0 transition-opacity duration-500 group-hover:opacity-100 xl:inline">← {ui.nav.back}</span>
           </a>
 
-          <ul className="hidden items-center gap-6 lg:flex xl:gap-7">
+          <ul className="hidden items-center gap-5 xl:flex 2xl:gap-7">
             {LINKS.map((l) => (
               <li key={l.to}>
-                <a href={l.to} className="label ink-link hover:text-ink" aria-current={route.name === l.match ? 'page' : undefined}>
+                <a href={l.to} className="label ink-link whitespace-nowrap hover:text-ink" aria-current={route.name === l.match ? 'page' : undefined}>
                   {l.label}
                 </a>
               </li>
             ))}
             <li className="border-l border-ink/15 pl-7">
-              <RandomLink className="font-hand text-[19px] leading-none text-wine hover:text-ink" short />
+              <RandomLink className="whitespace-nowrap font-hand text-[19px] leading-none text-wine hover:text-ink" short />
             </li>
           </ul>
 
-          <button className="label -mr-2 min-h-[44px] px-2 text-ink lg:hidden" onClick={() => setOpen(true)} aria-expanded={open}>
+          <button className="label -mr-2 min-h-[44px] px-2 text-ink xl:hidden" onClick={() => setOpen(true)} aria-expanded={open}>
             {ui.nav.contents}
           </button>
         </nav>
@@ -72,7 +73,7 @@ export function Nav({ route }: { route: Route }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col bg-paper px-6 pb-10 pt-5 lg:hidden"
+            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-paper px-6 pb-10 pt-5 xl:hidden"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -88,12 +89,9 @@ export function Nav({ route }: { route: Route }) {
               </button>
             </div>
             <ol className="relative mt-14 space-y-5">
-              <li>
-                <a href={href.home} className="font-display text-4xl font-light italic">{ui.nav.first}</a>
-              </li>
-              {LINKS.map((l, i) => (
+              {[...LINKS, { to: href.last, label: ui.nav.last, match: 'last' }].map((l, i) => (
                 <motion.li key={l.to} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07, duration: 0.8 }}>
-                  <a href={l.to} className="flex items-baseline gap-4 font-display text-4xl font-light">
+                  <a href={l.to} className="flex items-baseline gap-4 font-display text-[clamp(30px,8vw,40px)] font-light">
                     <span className="meta w-6">{String(i + 1).padStart(2, '0')}</span>
                     {l.label}
                   </a>

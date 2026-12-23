@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Reveal } from '../components/Atmosphere'
 import { MOODS, ui } from '../data/site'
 import type { MoodId, Poem } from '../data/types'
-import { byMood, openingLines, pad, poems, shortDate } from '../lib/book'
+import { byMood, openingLines, pad, shortDate } from '../lib/book'
 import { href } from '../lib/router'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -16,19 +16,18 @@ export function Mood() {
   const [round, setRound] = useState(0)
   const answer = useRef<HTMLDivElement>(null)
 
-  const picks = useMemo(() => {
+  // only poems the poet tagged with this feeling; the poet's best come first
+  const order = useMemo(() => {
     if (!mood) return []
-    const matched = byMood(mood)
-    // the poet's best come first, then the rest, each group shuffled
-    const pool = matched.length ? matched : poems
-    return [...shuffle(pool.filter((p) => p.featured)), ...shuffle(pool.filter((p) => !p.featured))].slice(0, 3)
-    // round is a dependency so "another" draws again
-  }, [mood, round])
+    const pool = byMood(mood)
+    return [...shuffle(pool.filter((p) => p.featured)), ...shuffle(pool.filter((p) => !p.featured))]
+  }, [mood])
+  const pick = order.length ? order[(round - 1 + order.length) % order.length] : undefined
 
   const choose = (id: MoodId) => {
     memory.mood = id
     setMood(id)
-    setRound((r) => r + 1)
+    setRound(1)
     window.setTimeout(() => answer.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
   }
 
@@ -40,7 +39,7 @@ export function Mood() {
         <header className="lg:sticky lg:top-40 lg:self-start">
           <Reveal delay={0.1}><p className="label">{ui.mood.label}</p></Reveal>
           <Reveal delay={0.25}>
-            <h1 className="mt-4 font-display font-light leading-[0.95] tracking-[-0.02em]" style={{ fontSize: 'clamp(46px, 6.4vw, 96px)' }}>
+            <h1 className="mt-4 font-display font-light leading-[0.95] tracking-[-0.02em]" style={{ fontSize: 'clamp(40px, 5vw, 80px)' }}>
               {ui.mood.title[0]} <span className="italic">{ui.mood.title[1]}</span>
             </h1>
           </Reveal>
@@ -83,14 +82,14 @@ export function Mood() {
             <motion.section key={`${current.id}-${round}`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 1, ease }} className="mt-28 lg:mt-36" aria-live="polite">
               <div className="flex flex-wrap items-end justify-between gap-6">
                 <p className="max-w-[30ch] font-hand text-[clamp(26px,3vw,36px)] leading-[1.1] text-wine">{current.reply}</p>
-                <button onClick={() => setRound((r) => r + 1)} className="label ink-link min-h-[44px] text-ink">
-                  {ui.mood.others}
-                </button>
+                {order.length > 1 && (
+                  <button onClick={() => setRound((r) => r + 1)} className="label ink-link min-h-[44px] text-ink">
+                    {ui.mood.others} <span className="font-mono text-[10px] tracking-normal text-ink/40">({((round - 1) % order.length) + 1}/{order.length})</span>
+                  </button>
+                )}
               </div>
               <div className="hairline mt-8" />
-              <div className="grid md:grid-cols-3">
-                {picks.map((p, i) => <Pick key={p.slug} poem={p} i={i} />)}
-              </div>
+              {pick ? <Pick poem={pick} /> : <p className="py-10 font-serif text-[18px] italic text-ink/60">{ui.mood.none}</p>}
             </motion.section>
           )}
         </AnimatePresence>
@@ -99,22 +98,25 @@ export function Mood() {
   )
 }
 
-function Pick({ poem, i }: { poem: Poem; i: number }) {
-  const lines = openingLines(poem, 3)
+function Pick({ poem }: { poem: Poem }) {
+  const lines = openingLines(poem, 6)
   return (
     <motion.a
       href={href.poem(poem.slug)}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.3 + i * 0.15, ease }}
-      className={`group block border-ink/10 py-10 md:px-8 ${i ? 'border-t md:border-l md:border-t-0' : 'md:pl-0'}`}
+      transition={{ duration: 1, delay: 0.3, ease }}
+      className="group grid gap-x-16 gap-y-6 py-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
     >
-      <p className="meta">{[`№ ${pad(poem.number)}`, poem.category, shortDate(poem.date)].filter(Boolean).join(' · ')}</p>
-      <p lang={poem.lang} className="mt-4 font-display text-[clamp(28px,2.6vw,36px)] font-light leading-tight transition-colors duration-500 group-hover:text-wine">{poem.title}</p>
-      <div lang={poem.lang} className="mt-6 font-serif text-[17px] italic leading-[1.7] text-ink/65">
-        {lines.map((l) => <p key={l.n}>{l.text}</p>)}
+      <div>
+        <p className="meta">{[`№ ${pad(poem.number)}`, poem.category, shortDate(poem.date)].filter(Boolean).join(' · ')}</p>
+        <p lang={poem.lang} className="mt-4 font-display text-[clamp(34px,4vw,56px)] font-light leading-[1.02] transition-colors duration-500 group-hover:text-wine">{poem.title}</p>
+        <p className="label mt-8 transition-colors group-hover:text-wine">{ui.mood.open}</p>
       </div>
-      <p className="label mt-8 transition-colors group-hover:text-wine">{ui.mood.open}</p>
+      <div lang={poem.lang} className="border-l border-wine-deep/70 pl-6 font-serif text-[clamp(17px,1.4vw,20px)] italic leading-[1.75] text-ink/70">
+        {lines.map((l) => <p key={l.n}>{l.text}</p>)}
+        <p className="text-ink/30">…</p>
+      </div>
     </motion.a>
   )
 }

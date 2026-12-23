@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Atmosphere } from './components/Atmosphere'
 import { Footer } from './components/Footer'
 import { Nav } from './components/Nav'
+import { SoundControl } from './components/SoundControl'
 import { site, ui } from './data/site'
 import { getPoem } from './lib/book'
 import { countView, notifyRead } from './lib/stats'
@@ -12,6 +13,8 @@ import { LastPage } from './pages/LastPage'
 import { Letters } from './pages/Letters'
 import { Library } from './pages/Library'
 import { Mood } from './pages/Mood'
+import { Owner } from './pages/Owner'
+import { Secret } from './pages/Secret'
 import { Reader } from './pages/Reader'
 
 export default function App() {
@@ -44,12 +47,31 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [key, poem])
 
-  const showChrome = route.name !== 'home' && !reading
-  const showFooter = !['home', 'last'].includes(route.name) && route.name !== 'poem'
+  const showChrome = !['home', 'secret'].includes(route.name) && !reading
+  const showFooter = !['home', 'last', 'secret', 'poem'].includes(route.name)
+
+  // a brief dark moment while the room's fonts arrive
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const done = () => setReady(true)
+    const t = window.setTimeout(done, 1400)
+    document.fonts?.ready.then(() => window.setTimeout(done, 250))
+    return () => window.clearTimeout(t)
+  }, [])
 
   return (
     <>
       <Atmosphere />
+      <AnimatePresence>
+        {!ready && (
+          <motion.div key="loading" className="fixed inset-0 z-[80] grid place-items-center bg-paper-deep" exit={{ opacity: 0 }} transition={{ duration: 1.2 }} aria-hidden>
+            <motion.p className="font-hand text-[22px] text-ink/50" animate={{ opacity: [0.2, 0.8, 0.2] }} transition={{ duration: 2.2, repeat: Infinity }}>
+              {ui.loading}…
+            </motion.p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <SoundControl hidden={reading} />
       <AnimatePresence>{showChrome && <motion.div key="nav" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}><Nav route={route} /></motion.div>}</AnimatePresence>
 
       <AnimatePresence mode="wait" onExitComplete={() => window.scrollTo(0, 0)}>
@@ -91,6 +113,8 @@ function Page({ route, reading, setReading }: { route: Route; reading: boolean; 
     case 'letters': return <Letters />
     case 'mood': return <Mood />
     case 'last': return <LastPage />
+    case 'secret': return <Secret />
+    case 'owner': return <Owner />
     case 'poem': {
       const p = getPoem(route.slug)
       return p ? <Reader poem={p} reading={reading} setReading={setReading} /> : <Missing />
@@ -113,4 +137,4 @@ function Missing() {
 }
 
 const titleFor = (r: Route) =>
-  ({ home: site.title, library: `${ui.library.title} — ${site.title}`, letters: `${ui.letters.title.join(' ')} — ${site.title}`, mood: `${ui.mood.label} — ${site.title}`, last: `${ui.last.label} — ${site.title}` } as Record<string, string>)[r.name] ?? site.title
+  ({ home: site.title, library: `${ui.library.title} — ${site.title}`, letters: `${ui.letters.title.join(' ')} — ${site.title}`, mood: `${ui.mood.label} — ${site.title}`, last: `${ui.last.label} — ${site.title}`, secret: `${ui.secret.title} — ${site.title}`, owner: `${ui.owner.title} — ${site.title}` } as Record<string, string>)[r.name] ?? site.title

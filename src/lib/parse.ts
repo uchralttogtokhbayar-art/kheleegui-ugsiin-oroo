@@ -7,7 +7,7 @@
 //   @4 захын тэмдэглэл        ← optional margin notes
 //   Шүлгийн мөрүүд…          ← the poem; a blank line starts a new stanza
 
-import { CATEGORIES, MOOD_IDS, MOODS_BY_CATEGORY, type Category, type Marginalia, type MoodId, type Poem } from '../data/types'
+import { CATEGORIES, LETTER_GROUPS, MOOD_IDS, type Category, type LetterGroup, type Marginalia, type MoodId, type Poem } from '../data/types'
 
 const TITLE = /^(\d{1,4})\.\s+(\S.*)$/
 const norm = (s: string) => s.trim().toLowerCase().replace(/[_\s]+/g, ' ')
@@ -44,18 +44,26 @@ export function parseCollection(file: string, raw: string): Parsed {
     let date: string | undefined
     let draft = false
     let featured = false
+    let leftover = false
+    let letter: LetterGroup | undefined
+    let audio: string | undefined
     if (rest[0]?.trim().startsWith('#')) {
       for (const tag of rest.shift()!.trim().split(/\s+/)) {
         const t = tag.replace(/^#+/, '')
         if (!t) continue
         const cat = CATEGORIES.find((c) => norm(c) === norm(t))
         const mood = MOOD_IDS.find((m) => m === norm(t))
+        const group = LETTER_GROUPS.find((g) => norm(g.id) === norm(t))
+        const sound = /^(аудио|audio|дуу):(.+)$/i.exec(t)
         if (cat) category = cat
+        else if (group) letter = group.id
+        else if (sound) audio = sound[2]
+        else if (/^(үлдсэн|leftover)$/i.test(t)) leftover = true
         else if (mood) moods.push(mood)
         else if (/^(ноорог|draft)$/i.test(t)) draft = true
         else if (/^(шилдэг|best)$/i.test(t)) featured = true
         else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) date = t
-        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · #ноорог #шилдэг`)
+        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · Захидал: ${LETTER_GROUPS.map((g) => '#' + g.id.replace(/ /g, '_')).join(' ')} · #шилдэг #үлдсэн #ноорог #аудио:нэр.mp3`)
       }
     }
 
@@ -95,12 +103,15 @@ export function parseCollection(file: string, raw: string): Parsed {
       title: b.title,
       date,
       category,
-      moods: moods.length ? moods : category ? MOODS_BY_CATEGORY[category] : [],
+      moods,
       intro,
       body,
       marginalia,
       lang: 'mn',
       featured,
+      letter,
+      leftover,
+      audio,
     })
   }
 

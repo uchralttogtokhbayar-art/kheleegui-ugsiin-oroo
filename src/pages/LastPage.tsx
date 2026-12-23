@@ -25,14 +25,16 @@ export function LastPage() {
         </p>
 
         {/* something pressed between the pages */}
-        <Reveal delay={0.8 + words.length * 0.16 + 0.6} duration={2.4} className="mt-20 flex items-end gap-4 text-olive">
-          <svg viewBox="0 0 80 160" className="h-36 w-[4.5rem] -rotate-[14deg]" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" aria-hidden>
+        <Reveal delay={0.8 + words.length * 0.16 + 0.6} duration={2.4} className="mt-20">
+          <a href={href.secret} className="group flex items-end gap-4 text-olive" aria-label={ui.secret.title} title={ui.secret.hint}>
+          <svg viewBox="0 0 80 160" className="h-36 w-[4.5rem] -rotate-[14deg] transition-transform duration-1000 group-hover:-rotate-[6deg]" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" aria-hidden>
             <path d="M40 158 C 42 120, 36 80, 44 8" />
             {[[40, 130, -1], [41, 110, 1], [40, 92, -1], [42, 74, 1], [42, 56, -1], [43, 38, 1], [44, 22, -1]].map(([x, y, s], i) => (
               <path key={i} d={`M${x} ${y} C ${x + s * 10} ${y - 4}, ${x + s * 20} ${y - 16}, ${x + s * 14} ${y - 22} C ${x + s * 6} ${y - 18}, ${x + s * 2} ${y - 8}, ${x} ${y}`} fill="currentColor" fillOpacity="0.14" />
             ))}
           </svg>
           <p className="mb-2 whitespace-pre-line font-hand text-[21px] leading-tight text-wine -rotate-2">{ui.last.pressed}</p>
+          </a>
         </Reveal>
       </div>
 

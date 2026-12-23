@@ -4,11 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: { DEFAULT: '#EAE4D8', deep: '#E1D9C9', light: '#F1ECE2' },
-        ink: { DEFAULT: '#211F1C', soft: '#3A3732' },
-        wine: '#713C42',
-        olive: '#777663',
-        dust: '#AAA69D',
+        // the room at night: "paper" is the room's ground, "ink" the words on it
+        paper: { DEFAULT: '#10100F', deep: '#0B0B0A', light: '#171717' },
+        ink: { DEFAULT: '#E8DFD0', soft: '#CFC6B7' },
+        // burgundy: #683D42 for surfaces, a lifted tone for text so it stays legible
+        wine: { DEFAULT: '#B8868C', deep: '#683D42' },
+        olive: '#89847E',
+        dust: '#89847E',
+        // real sheets of paper inside the room (letters, envelopes)
+        sheet: { DEFAULT: '#E8DFD0', ink: '#1C1A18', shade: '#D8CDBB' },
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', '"EB Garamond"', 'Georgia', 'serif'],
