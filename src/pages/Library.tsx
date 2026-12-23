@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { HandArrow, Reveal } from '../components/Atmosphere'
 import { ui } from '../data/site'
 import { CATEGORIES, type Category, type Poem } from '../data/types'
-import { countByCategory, longDate, openingLines, pad, pageOf, poems, search, sectionOf, shortDate } from '../lib/book'
+import { countByCategory, featured, longDate, openingLines, pad, pageOf, poems, search, sectionOf, shortDate } from '../lib/book'
 import { href } from '../lib/router'
 
 // remembered for the visit, so coming back from a poem keeps your place
@@ -96,7 +96,28 @@ export function Library() {
 
       {/* the list, and a preview of the page under the cursor */}
       <div className="mt-6 grid gap-16 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <ol className="relative" onMouseLeave={() => setHover(undefined)}>
+        <div onMouseLeave={() => setHover(undefined)}>
+        {/* the poet's own picks come first, until the reader searches or filters */}
+        {!q.trim() && cat === 'All' && featured.length > 0 && (
+          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.85, ease: [0.22, 1, 0.36, 1] }} className="mb-16">
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="font-display text-[26px] italic text-wine">{ui.library.featured}</span>
+              <span className="font-hand text-[20px] text-wine/70">— {ui.library.featuredNote}</span>
+            </p>
+            <ol className="mt-2">
+              {featured.map((p) => (
+                <li key={`f-${p.slug}`}>
+                  <Row poem={p} onHover={() => setHover(p)} />
+                </li>
+              ))}
+            </ol>
+            <p className="mt-16 flex items-center gap-4" aria-hidden>
+              <span className="label">{ui.library.everything}</span>
+              <span className="h-px flex-1 bg-ink/15" />
+            </p>
+          </motion.section>
+        )}
+        <ol className="relative">
           <AnimatePresence mode="popLayout" initial>
             {results.map((p, i) => (
               <motion.li
@@ -128,6 +149,7 @@ export function Library() {
             </motion.li>
           )}
         </ol>
+        </div>
 
         <aside className="hidden xl:block" aria-hidden>
           <div className="sticky top-32">

@@ -19,7 +19,9 @@ export function Mood() {
   const picks = useMemo(() => {
     if (!mood) return []
     const matched = byMood(mood)
-    return shuffle(matched.length ? matched : poems).slice(0, 3)
+    // the poet's best come first, then the rest, each group shuffled
+    const pool = matched.length ? matched : poems
+    return [...shuffle(pool.filter((p) => p.featured)), ...shuffle(pool.filter((p) => !p.featured))].slice(0, 3)
     // round is a dependency so "another" draws again
   }, [mood, round])
 

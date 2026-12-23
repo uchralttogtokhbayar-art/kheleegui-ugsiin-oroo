@@ -60,6 +60,8 @@ export interface Poem {
   body: string
   marginalia: Marginalia[]
   lang: string
+  /** #шилдэг — агуулгын эхэнд онцолж харуулна. */
+  featured: boolean
 }
 
 export interface Mood {

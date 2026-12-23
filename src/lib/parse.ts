@@ -43,6 +43,7 @@ export function parseCollection(file: string, raw: string): Parsed {
     const moods: MoodId[] = []
     let date: string | undefined
     let draft = false
+    let featured = false
     if (rest[0]?.trim().startsWith('#')) {
       for (const tag of rest.shift()!.trim().split(/\s+/)) {
         const t = tag.replace(/^#+/, '')
@@ -52,8 +53,9 @@ export function parseCollection(file: string, raw: string): Parsed {
         if (cat) category = cat
         else if (mood) moods.push(mood)
         else if (/^(ноорог|draft)$/i.test(t)) draft = true
+        else if (/^(шилдэг|best)$/i.test(t)) featured = true
         else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) date = t
-        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · #ноорог`)
+        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · #ноорог #шилдэг`)
       }
     }
 
@@ -98,6 +100,7 @@ export function parseCollection(file: string, raw: string): Parsed {
       body,
       marginalia,
       lang: 'mn',
+      featured,
     })
   }
 

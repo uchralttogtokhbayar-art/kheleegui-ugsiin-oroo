@@ -69,6 +69,9 @@ export const ui = {
     empty: 'Ийм нэртэй зүйл алга.',
     emptyNote: 'магадгүй хэзээ ч бичигдээгүй байх',
     showAll: 'Бүх хуудсыг харуулах',
+    featured: 'Эхлээд эднийг уншаарай',
+    featuredNote: 'зохиогчийн сонголт',
+    everything: 'Бүх шүлэг',
   },
 
   reader: {

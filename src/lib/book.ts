@@ -33,6 +33,9 @@ export const randomPoem = (exclude?: string) => {
 
 export const isLetter = (p: Poem) => p.category === LETTER_CATEGORY
 
+/** The poet's own picks (#шилдэг), shown first in the contents. */
+export const featured = poems.filter((p) => p.featured)
+
 export const letters = poems.filter(isLetter)
 
 export const byMood = (mood: MoodId) => poems.filter((p) => p.moods.includes(mood))
