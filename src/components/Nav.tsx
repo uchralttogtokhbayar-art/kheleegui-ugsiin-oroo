@@ -7,6 +7,7 @@ import { RandomLink } from './RandomLink'
 const LINKS = [
   { to: href.home, label: ui.nav.room, match: 'home' },
   { to: href.library, label: ui.nav.index, match: 'library' },
+  { to: href.films, label: ui.film.nav, match: 'films', special: true },
   { to: href.letters, label: ui.nav.letters, match: 'letters' },
   { to: href.mood, label: ui.nav.mood, match: 'mood' },
   { to: href.owner, label: ui.nav.owner, match: 'owner' },
@@ -54,7 +55,8 @@ export function Nav({ route }: { route: Route }) {
           <ul className="hidden items-center gap-5 xl:flex 2xl:gap-7">
             {LINKS.map((l) => (
               <li key={l.to}>
-                <a href={l.to} className="label ink-link whitespace-nowrap hover:text-ink" aria-current={route.name === l.match ? 'page' : undefined}>
+                <a href={l.to} className={`label ink-link flex items-center gap-1.5 whitespace-nowrap hover:text-ink ${'special' in l ? 'text-wine' : ''}`} aria-current={route.name === l.match ? 'page' : undefined}>
+                  {'special' in l && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-wine" aria-hidden />}
                   {l.label}
                 </a>
               </li>
@@ -91,7 +93,7 @@ export function Nav({ route }: { route: Route }) {
             <ol className="relative mt-14 space-y-5">
               {[...LINKS, { to: href.last, label: ui.nav.last, match: 'last' }].map((l, i) => (
                 <motion.li key={l.to} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.07, duration: 0.8 }}>
-                  <a href={l.to} className="flex items-baseline gap-4 font-display text-[clamp(30px,8vw,40px)] font-light">
+                  <a href={l.to} className={`flex items-baseline gap-4 font-display text-[clamp(30px,8vw,40px)] font-light ${'special' in l ? 'italic text-wine' : ''}`}>
                     <span className="meta w-6">{String(i + 1).padStart(2, '0')}</span>
                     {l.label}
                   </a>

@@ -38,6 +38,9 @@ export const lettersIn = (g: LetterGroup) => poems.filter((p) => p.letter === g)
 /** Poems that also live in the secret room (#үлдсэн). */
 export const leftovers = poems.filter((p) => p.leftover)
 
+/** Poems that became films (#кино:…). */
+export const films = poems.filter((p) => p.film)
+
 /** Poems the poet has recorded (#аудио:…). */
 export const recordings = poems.filter((p) => p.audio)
 

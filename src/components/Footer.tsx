@@ -14,6 +14,7 @@ export function Footer() {
         <ul className="space-y-2">
           <li><a className="label ink-link" href={href.home}>← {ui.nav.back}</a></li>
           <li><a className="label ink-link" href={href.library}>{ui.footer.index}</a></li>
+          <li><a className="label ink-link text-wine" href={href.films}>▶ {ui.film.pageTitle.join(' ')}</a></li>
           <li><a className="label ink-link" href={href.letters}>{ui.footer.letters}</a></li>
           <li><a className="label ink-link" href={href.mood}>{ui.footer.mood}</a></li>
           <li><a className="label ink-link" href={href.owner}>{ui.footer.owner}</a></li>

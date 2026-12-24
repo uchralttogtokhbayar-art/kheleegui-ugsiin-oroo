@@ -4,7 +4,8 @@ import { Reveal } from '../components/Atmosphere'
 import { RandomLink } from '../components/RandomLink'
 import { Room } from '../components/Room'
 import { site, ui } from '../data/site'
-import { poems } from '../lib/book'
+import { films, poems } from '../lib/book'
+import { filmInfo } from '../components/FilmPoster'
 import { go, href } from '../lib/router'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -98,6 +99,23 @@ export function Home() {
               <span className="label">{ui.home.orAnywhere}</span>
               <RandomLink className="font-hand text-[21px] text-wine hover:text-ink" />
             </p>
+            {films[0] && (
+              <a href={href.film(films[0].film!)} className="group flex w-full max-w-[380px] items-center gap-4 border border-wine/40 bg-paper-deep/70 p-2 pr-5 backdrop-blur-[2px] transition-colors duration-500 hover:border-wine sm:w-auto">
+                <span className="relative block h-14 w-24 shrink-0 overflow-hidden bg-black">
+                  <img src={`kino/${films[0].film}/poster.webp`} alt="" className="h-full w-full object-cover opacity-80 transition-transform duration-1000 group-hover:scale-110" />
+                  <span className="absolute inset-0 grid place-items-center" aria-hidden>
+                    <svg viewBox="0 0 24 24" className="ml-0.5 h-4 w-4 fill-ink"><path d="M7 4.5v15l12-7.5z" /></svg>
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.24em] text-wine">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-wine" aria-hidden />
+                    {ui.film.homeLabel}
+                  </span>
+                  <span className="mt-1 block truncate font-display text-[20px] italic leading-tight text-ink">{filmInfo(films[0]).title}</span>
+                </span>
+              </a>
+            )}
           </Reveal>
         </div>
       </div>

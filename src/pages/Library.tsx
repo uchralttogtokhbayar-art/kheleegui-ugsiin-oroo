@@ -2,9 +2,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Search, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { HandArrow, Reveal } from '../components/Atmosphere'
+import { FilmPoster } from '../components/FilmPoster'
 import { ui } from '../data/site'
 import { CATEGORIES, type Category, type Poem } from '../data/types'
-import { countByCategory, featured, longDate, openingLines, pad, pageOf, poems, search, sectionOf, shortDate } from '../lib/book'
+import { countByCategory, featured, films, longDate, openingLines, pad, pageOf, poems, search, sectionOf, shortDate } from '../lib/book'
 import { href } from '../lib/router'
 
 // remembered for the visit, so coming back from a poem keeps your place
@@ -42,6 +43,13 @@ export function Library() {
           </p>
         </Reveal>
       </header>
+
+      {/* the animated poems, shown first */}
+      {films.length > 0 && (
+        <Reveal delay={0.7} className="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-[repeat(auto-fit,minmax(380px,1fr))]">
+          {films.slice(0, 2).map((p) => <FilmPoster key={p.slug} poem={p} size="small" />)}
+        </Reveal>
+      )}
 
       {/* search and themes */}
       <Reveal delay={0.8} className="mt-16 lg:mt-24">

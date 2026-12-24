@@ -13,6 +13,7 @@ export type Route =
   | { name: 'poem'; slug: string }
   | { name: 'secret' }
   | { name: 'owner' }
+  | { name: 'films' }
   | { name: 'missing' }
 
 export const parse = (hash: string): Route => {
@@ -24,6 +25,7 @@ export const parse = (hash: string): Route => {
   if (h === 'last-page') return { name: 'last' }
   if (h === 'uldsen') return { name: 'secret' }
   if (h === 'ezen') return { name: 'owner' }
+  if (h === 'kino') return { name: 'films' }
   if (h.startsWith('poem-')) return { name: 'poem', slug: h.slice(5) }
   return { name: 'missing' }
 }
@@ -36,6 +38,8 @@ export const href = {
   last: '#last-page',
   secret: '#uldsen',
   owner: '#ezen',
+  films: '#kino',
+  film: (name: string) => `kino/${name}/`,
   poem: (slug: string) => `#poem-${slug}`,
 }
 

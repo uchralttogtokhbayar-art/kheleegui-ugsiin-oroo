@@ -15,6 +15,7 @@ import { Library } from './pages/Library'
 import { Mood } from './pages/Mood'
 import { Owner } from './pages/Owner'
 import { Secret } from './pages/Secret'
+import { Films } from './pages/Films'
 import { Reader } from './pages/Reader'
 
 export default function App() {
@@ -115,6 +116,7 @@ function Page({ route, reading, setReading }: { route: Route; reading: boolean; 
     case 'last': return <LastPage />
     case 'secret': return <Secret />
     case 'owner': return <Owner />
+    case 'films': return <Films />
     case 'poem': {
       const p = getPoem(route.slug)
       return p ? <Reader poem={p} reading={reading} setReading={setReading} /> : <Missing />
@@ -137,4 +139,4 @@ function Missing() {
 }
 
 const titleFor = (r: Route) =>
-  ({ home: site.title, library: `${ui.library.title} — ${site.title}`, letters: `${ui.letters.title.join(' ')} — ${site.title}`, mood: `${ui.mood.label} — ${site.title}`, last: `${ui.last.label} — ${site.title}`, secret: `${ui.secret.title} — ${site.title}`, owner: `${ui.owner.title} — ${site.title}` } as Record<string, string>)[r.name] ?? site.title
+  ({ home: site.title, library: `${ui.library.title} — ${site.title}`, letters: `${ui.letters.title.join(' ')} — ${site.title}`, mood: `${ui.mood.label} — ${site.title}`, last: `${ui.last.label} — ${site.title}`, secret: `${ui.secret.title} — ${site.title}`, owner: `${ui.owner.title} — ${site.title}`, films: `${ui.film.pageTitle.join(' ')} — ${site.title}` } as Record<string, string>)[r.name] ?? site.title
