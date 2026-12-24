@@ -47,6 +47,7 @@ export function parseCollection(file: string, raw: string): Parsed {
     let leftover = false
     let letter: LetterGroup | undefined
     let audio: string | undefined
+    let film: string | undefined
     if (rest[0]?.trim().startsWith('#')) {
       for (const tag of rest.shift()!.trim().split(/\s+/)) {
         const t = tag.replace(/^#+/, '')
@@ -55,15 +56,17 @@ export function parseCollection(file: string, raw: string): Parsed {
         const mood = MOOD_IDS.find((m) => m === norm(t))
         const group = LETTER_GROUPS.find((g) => norm(g.id) === norm(t))
         const sound = /^(аудио|audio|дуу):(.+)$/i.exec(t)
+        const movie = /^(кино|film):([a-z0-9-]+)$/i.exec(t)
         if (cat) category = cat
         else if (group) letter = group.id
         else if (sound) audio = sound[2]
+        else if (movie) film = movie[2]
         else if (/^(үлдсэн|leftover)$/i.test(t)) leftover = true
         else if (mood) moods.push(mood)
         else if (/^(ноорог|draft)$/i.test(t)) draft = true
         else if (/^(шилдэг|best)$/i.test(t)) featured = true
         else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) date = t
-        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · Захидал: ${LETTER_GROUPS.map((g) => '#' + g.id.replace(/ /g, '_')).join(' ')} · #шилдэг #үлдсэн #ноорог #аудио:нэр.mp3`)
+        else errors.push(`${where}: "#${t}" гэсэн тэмдэг танигдсангүй. Ангилал: ${CATEGORIES.map((c) => '#' + c.replace(/ /g, '_')).join(' ')} · Сэтгэл: ${MOOD_IDS.map((m) => '#' + m).join(' ')} · Захидал: ${LETTER_GROUPS.map((g) => '#' + g.id.replace(/ /g, '_')).join(' ')} · #шилдэг #үлдсэн #ноорог #аудио:нэр.mp3 #кино:нэр`)
       }
     }
 
@@ -112,6 +115,7 @@ export function parseCollection(file: string, raw: string): Parsed {
       letter,
       leftover,
       audio,
+      film,
     })
   }
 

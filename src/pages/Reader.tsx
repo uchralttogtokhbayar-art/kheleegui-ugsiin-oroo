@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Asterism, Reveal } from '../components/Atmosphere'
 import { PoemImage } from '../components/PoemImage'
 import { Recording } from '../components/Recording'
+import { FilmCard } from '../components/FilmCard'
 import { RandomLink } from '../components/RandomLink'
 import { ui } from '../data/site'
 import type { Marginalia, Poem } from '../data/types'
@@ -83,6 +84,7 @@ export function Reader({ poem, reading, setReading }: { poem: Poem; reading: boo
         <Reveal delay={1} duration={2} className={`transition-[margin] duration-700 ${reading ? 'mt-16' : 'mt-16 sm:mt-24'}`}>
           <Verse poem={poem} reading={reading} letter={letter} />
           {poem.audio && <Recording file={poem.audio} />}
+          {poem.film && !reading && <FilmCard name={poem.film} title={poem.title} />}
         </Reveal>
 
         {/* the foot of the page */}

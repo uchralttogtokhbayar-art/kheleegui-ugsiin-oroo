@@ -68,6 +68,8 @@ export interface Poem {
   leftover: boolean
   /** #аудио:нэр.mp3 — public/audio/ хавтас дахь өөрийн уншлага. */
   audio?: string
+  /** #кино:нэр — public/kino/нэр/ хавтас дахь интерактив кино. */
+  film?: string
 }
 
 /** A short fragment from poems/үлдсэн-зүйлс.md */

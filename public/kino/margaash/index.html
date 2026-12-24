@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Маргаашийг би мэдэхгүй</title>
+<meta name="claude:search" content="Interactive illustrated poem in Mongolian, played as an eleven-scene hand-inked film. One rainy night in one apartment; the viewer taps to begin, holds two hands together, opens a photograph, turns back a clock and makes a choice that leads to one of two endings. Dark navy, burgundy and amber graphic-novel drawings with rain, piano and room sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,300;0,400;1,300&family=Noto+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#090a0d;--cream:#efe3c9;--amber:#d9a26a;--grey:#a8a199}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{color:var(--cream);font-family:"Noto Serif",Georgia,serif;font-weight:300;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:1px solid var(--amber);outline-offset:5px}
+:focus:not(:focus-visible){outline:0}
+
+/* poem */
+#poem{position:fixed;inset:0;pointer-events:none}
+.line{position:absolute;max-width:min(23em,82vw);font-size:clamp(20px,1.95vw,34px);line-height:1.72;letter-spacing:.012em;text-wrap:balance;opacity:0;transition:opacity 1.6s ease;text-shadow:0 0 1.1em rgba(9,10,16,.85),0 0 .35em rgba(9,10,16,.6)}
+.line p+p{margin-top:.38em}
+.line.on{opacity:1}
+.line.day{color:#2b1a20;text-shadow:0 0 1em rgba(248,232,198,.95),0 0 .4em rgba(248,232,198,.9);font-weight:400}
+.line i{font-style:normal;opacity:0;transition:opacity 1.3s ease,filter 1.5s ease;filter:blur(3px)}
+.line i.on{opacity:1;filter:none}
+
+/* quiet interface */
+.hint{position:fixed;left:50%;bottom:max(76px,11vh);transform:translateX(-50%);font:300 15px/1.5 "Noto Sans",sans-serif;letter-spacing:.05em;color:var(--cream);opacity:0;transition:opacity 1.6s;pointer-events:none;white-space:nowrap;text-shadow:0 0 12px #090a0d,0 0 4px #090a0d}
+.hint.on{opacity:.82}
+#enter{position:fixed;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;transition:opacity 1.8s;z-index:5;cursor:pointer}
+#enter span{font-size:clamp(18px,1.5vw,24px);letter-spacing:.05em;animation:br 5s ease-in-out infinite;text-shadow:0 0 14px #090a0d}
+@keyframes br{0%,100%{opacity:.55}50%{opacity:1}}
+#enter.off{opacity:0;pointer-events:none}
+#marks{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;opacity:0;transition:opacity 1.2s;z-index:6}
+#marks.on{opacity:.4}#marks.on:hover,#marks:focus-within{opacity:.95}
+#marks button{width:clamp(24px,2.6vw,34px);height:44px;padding:0;display:grid;place-items:center}
+#marks button::after{content:"";width:1.5px;height:9px;background:var(--cream);border-radius:1px;transition:height .8s,background .8s}
+#marks button.past::after{height:9px;background:var(--amber)}
+#marks button.now::after{height:20px;background:var(--amber)}
+#sound{position:fixed;right:14px;top:12px;display:flex;align-items:center;gap:4px;z-index:6;opacity:0;transition:opacity 1.2s;flex-direction:row-reverse}
+#sound.on{opacity:.55}#sound.on:hover,#sound:focus-within{opacity:1}
+#mute{width:44px;height:44px;display:grid;place-items:center}
+#mute svg{width:22px;height:22px;stroke:var(--cream);fill:none;stroke-width:1.5;stroke-linecap:round}
+#mute[aria-pressed=true] .w{display:none}#mute[aria-pressed=false] .x{display:none}
+#vol{width:92px;height:44px;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;touch-action:pan-x}
+#vol::-webkit-slider-runnable-track{height:1px;background:var(--cream)}#vol::-moz-range-track{height:1px;background:var(--cream)}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--cream);margin-top:-5px}#vol::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:var(--cream)}
+
+.day #marks button:not(.past,.now)::after{background:#2b1a20}.day #sound{--cream:#2b1a20}.day #marks .past::after,.day #marks .now::after{background:#7e3239}.day #marks.on,.day #sound.on{opacity:.7}
+/* scene pieces */
+#photo{position:fixed;padding:0;width:clamp(150px,17vw,290px);opacity:0;pointer-events:none;transition:opacity 1.6s;z-index:3;animation:fl 9s ease-in-out infinite}
+#photo.on{opacity:1;pointer-events:auto}
+#photo img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:56% 40%;border:solid #f3e7cd;border-width:9px 9px 34px;border-radius:2px;box-shadow:2px 3px 0 #2b1a20,0 12px 30px rgba(43,26,32,.35);transition:transform .8s}
+#photo:hover img{transform:scale(1.03)}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-10px) rotate(-3.4deg)}}
+#choice{position:fixed;left:50%;bottom:max(84px,13vh);transform:translateX(-50%);display:flex;gap:clamp(48px,12vw,190px);opacity:0;pointer-events:none;transition:opacity 1.6s;z-index:3}
+#choice.on{opacity:1;pointer-events:auto}
+#choice button{padding:14px 10px;font-size:clamp(17px,1.35vw,22px);letter-spacing:.16em;text-shadow:0 0 14px #090a0d,0 0 5px #090a0d;opacity:.8;transition:opacity .6s}
+#choice button:hover{opacity:1}
+#dial{position:fixed;border-radius:50%;display:none;cursor:grab;touch-action:none;z-index:2}
+#dial.on{display:block}#dial:active{cursor:grabbing}
+#end{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;opacity:0;pointer-events:none;transition:opacity 3s;z-index:4}
+#end.on{opacity:1}
+#end p{font-size:clamp(26px,2.6vw,42px);letter-spacing:.03em}
+#end div{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+#end.morning{color:#2b2233}#end.morning button{color:#6b5a62}#end.morning button:hover{color:#2b2233}
+#again,#other{padding:14px 18px;font:300 14px "Noto Sans",sans-serif;letter-spacing:.06em;color:var(--grey);opacity:0;transition:opacity 2.4s}
+#again.on,#other.on{opacity:1;pointer-events:auto}#end button:hover{color:var(--cream)}
+#back{position:fixed;left:14px;top:12px;z-index:7;padding:12px 6px;font:300 13px "Noto Sans",sans-serif;letter-spacing:.08em;color:var(--cream);opacity:.45;text-decoration:none;transition:opacity .8s;text-shadow:0 0 10px #090a0d}#back:hover,#back:focus-visible{opacity:1}.day #back{color:#2b1a20}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-aspect-ratio:1/1){.line{font-size:clamp(19px,5.3vw,30px);line-height:1.62}#vol{width:70px}#marks button{width:min(30px,7.6vw)}}
+@media (max-height:480px){.line{font-size:18px;line-height:1.5}.hint{bottom:58px}#choice{bottom:52px}}
+@media (prefers-reduced-motion:reduce){#photo,#enter span{animation:none}.line i{filter:none}}
+</style>
+</head>
+<body>
+<h1 class="sr">Маргаашийг би мэдэхгүй</h1>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="poem" aria-live="polite"></div>
+<div id="dial" tabindex="-1" role="slider" aria-label="Цагийн зүү" aria-valuemin="-12" aria-valuemax="0" aria-valuenow="0"></div>
+<button id="photo" aria-label="Гэрэл зураг"><img alt=""></button>
+<div id="choice"><button data-c="push">ТҮЛХЭХ</button><button data-c="stay">ҮЛДЭЭХ</button></div>
+<div class="hint" id="hint" role="status"></div>
+<div id="end"><p>Маргааш.</p><div><button id="again" tabindex="-1">Дахин нэг удаа</button><button id="other" tabindex="-1">Өөрөөр сонгох</button></div></div>
+<button id="enter"><span>Эхлэхийн тулд товш.</span></button>
+<div id="sound"><button id="mute" aria-pressed="false" aria-label="Дуу"><svg viewBox="0 0 24 24"><path d="M4 9.6v4.9h3.4l4.7 4V5.6L7.4 9.6z"/><path class="w" d="M15.3 9.2c1.5 1.6 1.4 4.100 0 5.700M18 6.800c2.900 2.900 2.800 7.500 0 10.400"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><input id="vol" type="range" min="0" max="100" value="70" aria-label="Дууны түвшин"></div>
+<nav id="marks" aria-label="Үзэгдэл"></nav>
+<a id="back" href="../../#poem-22" aria-label="Өрөө рүү буцах">← Өрөө</a>
+
+<script src="sound.js"></script>
+<script src="film.js"></script>
+</body>
+</html>

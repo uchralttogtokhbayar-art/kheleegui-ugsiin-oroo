@@ -186,6 +186,7 @@ function Row({ poem, onHover }: { poem: Poem; onHover: () => void }) {
         <span className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
           {poem.category && <span className="font-sans text-[10.5px] uppercase tracking-[0.2em] text-olive">{poem.category}</span>}
           {poem.date && <span className="meta text-[11px]">{shortDate(poem.date)}</span>}
+          {poem.film && <span className="font-hand text-[17px] leading-none text-wine">▶ {ui.film.badge}</span>}
         </span>
         <span lang={poem.lang} className="mt-3 block max-w-[52ch] font-serif text-[16px] italic leading-relaxed text-ink/60 xl:hidden">{poem.intro}</span>
       </span>
